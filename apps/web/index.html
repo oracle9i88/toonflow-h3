@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toonflow · MiniMax-H3</title>
+    <style>
+      #h3-fb-btn {
+        position: fixed; right: 18px; bottom: 18px; z-index: 99998;
+        padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12);
+        background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        color: #1d1d1f; font: 500 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12); cursor: pointer; display: flex; align-items: center; gap: 6px;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      #h3-fb-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+      #h3-fb-panel {
+        position: fixed; right: 18px; bottom: 60px; z-index: 99999; width: 320px; padding: 16px;
+        border-radius: 14px; border: 1px solid rgba(0,0,0,0.12);
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 12px 36px rgba(0,0,0,0.2); display: none;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: #1d1d1f;
+      }
+      #h3-fb-panel.open { display: block; }
+      #h3-fb-panel h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+      #h3-fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      .h3-fb-tag {
+        padding: 4px 10px; border-radius: 999px; border: 1px solid #d2d2d7; background: #f5f5f7;
+        font-size: 12px; cursor: pointer; user-select: none; color: #1d1d1f;
+      }
+      .h3-fb-tag.active { background: #0071e3; border-color: #0071e3; color: #fff; }
+      #h3-fb-msg, #h3-fb-contact {
+        width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #d2d2d7;
+        padding: 8px 10px; font-size: 12px; margin-bottom: 8px; font-family: inherit; background: #fff; color: #1d1d1f;
+      }
+      #h3-fb-msg { min-height: 68px; resize: vertical; }
+      #h3-fb-submit {
+        width: 100%; padding: 8px; border-radius: 8px; border: none; background: #0071e3; color: #fff;
+        font-size: 13px; font-weight: 500; cursor: pointer;
+      }
+      #h3-fb-submit:disabled { opacity: 0.6; cursor: default; }
+      #h3-fb-status { margin-top: 6px; font-size: 12px; color: #248a3d; min-height: 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <button id="h3-fb-btn" type="button" title="遇到模糊、慢或报错？点此一键反馈">💬 体验反馈</button>
+    <div id="h3-fb-panel" role="dialog" aria-label="实时体验反馈">
+      <h4>
+        <span>MiniMax-H3 实时反馈</span>
+        <span id="h3-fb-close" style="cursor:pointer;font-size:16px;opacity:.6">×</span>
+      </h4>
+      <div id="h3-fb-tags">
+        <span class="h3-fb-tag" data-tag="画面偏糊">画面偏糊</span>
+        <span class="h3-fb-tag" data-tag="生成太慢">生成太慢</span>
+        <span class="h3-fb-tag" data-tag="口型不准">口型不准</span>
+        <span class="h3-fb-tag" data-tag="卡顿报错">卡顿报错</span>
+        <span class="h3-fb-tag" data-tag="功能建议">功能建议</span>
+      </div>
+      <textarea id="h3-fb-msg" placeholder="说说具体场景、提示词或希望改进的地方（选填）..."></textarea>
+      <input id="h3-fb-contact" type="text" placeholder="微信/邮箱（选填，方便我们跟进）" />
+      <button id="h3-fb-submit" type="button">提交反馈</button>
+      <div id="h3-fb-status"></div>
+    </div>
+    <script>
+      (function () {
+        var ENDPOINT = "https://1.95.69.170/api/feedback";
+        var btn = document.getElementById("h3-fb-btn");
+        var panel = document.getElementById("h3-fb-panel");
+        var closeBtn = document.getElementById("h3-fb-close");
+        var tagsWrap = document.getElementById("h3-fb-tags");
+        var msgEl = document.getElementById("h3-fb-msg");
+        var contactEl = document.getElementById("h3-fb-contact");
+        var submitBtn = document.getElementById("h3-fb-submit");
+        var statusEl = document.getElementById("h3-fb-status");
+        var selected = new Set();
+
+        btn.onclick = function () { panel.classList.toggle("open"); statusEl.textContent = ""; };
+        closeBtn.onclick = function () { panel.classList.remove("open"); };
+        tagsWrap.onclick = function (e) {
+          var t = e.target && e.target.getAttribute && e.target.getAttribute("data-tag");
+          if (!t) return;
+          if (selected.has(t)) { selected.delete(t); e.target.classList.remove("active"); }
+          else { selected.add(t); e.target.classList.add("active"); }
+        };
+        submitBtn.onclick = async function () {
+          var tags = Array.from(selected);
+          var message = (msgEl.value || "").trim();
+          var contact = (contactEl.value || "").trim();
+          if (!tags.length && !message) {
+            statusEl.style.color = "#d70015";
+            statusEl.textContent = "请至少点选一个标签或输入内容";
+            return;
+          }
+          submitBtn.disabled = true;
+          statusEl.style.color = "#6e6e73";
+          statusEl.textContent = "正在提交...";
+          var isDesktop = navigator.userAgent.indexOf("Electrobun") >= 0 || location.protocol === "views:" || location.hostname === "127.0.0.1";
+          var payload = {
+            tags: tags,
+            message: message,
+            contact: contact,
+            client: isDesktop ? "macOS-App" : "Web",
+            page: location.pathname + location.hash,
+            version: "h3-v1.5.0"
+          };
+          try {
+            var r = await fetch(ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            var data = await r.json().catch(function () { return {}; });
+            if (!r.ok || !data.ok) throw new Error(data.error || ("HTTP " + r.status));
+            statusEl.style.color = "#248a3d";
+            statusEl.textContent = "已收到！我们马上跟进处理。";
+            msgEl.value = "";
+            selected.clear();
+            tagsWrap.querySelectorAll(".h3-fb-tag").forEach(function (el) { el.classList.remove("active"); });
+            setTimeout(function () { panel.classList.remove("open"); }, 1400);
+          } catch (err) {
+            statusEl.style.color = "#d70015";
+            statusEl.textContent = "提交失败：" + (err && err.message ? err.message : String(err));
+          } finally {
+            submitBtn.disabled = false;
+          }
+        };
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

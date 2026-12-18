@@ -1,0 +1,25 @@
+FROM docker.m.daocloud.io/oven/bun:1.4.5
+WORKDIR /app
+
+COPY deploy/ffmpeg /usr/local/bin/ffmpeg
+RUN chmod +x /usr/local/bin/ffmpeg
+
+COPY build/server ./build/server
+COPY build/web ./build/web
+COPY build/mcp ./build/mcp
+COPY build/nodes ./build/nodes
+COPY build/tools ./build/tools
+COPY build/ext ./build/ext
+COPY build/skills ./build/skills
+COPY build/multiTenant ./build/multiTenant
+
+RUN mkdir -p data/workspaces/myProject data/providers \
+    && chown -R bun:bun data
+
+ENV NODE_ENV=production
+ENV TOONFLOW_DATA_DIR=/app/data
+
+USER bun
+EXPOSE 3000
+
+CMD ["bun", "build/server/index.js"]
