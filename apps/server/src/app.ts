@@ -79,11 +79,13 @@ export async function createApp({
       });
     }
   }
-  // 自动预装 MiniMax-H3 供应商插件（首次启动写入，保留用户后续自定义修改）
+  // 自动预装并在版本升级时热更新 MiniMax-H3 供应商插件（保留用户在数据库中的 apiKey 等配置）
   await mkdir(providerDirectory, { recursive: true }).catch(() => {});
   const h3ProviderPath = resolve(providerDirectory, "minimaxH3.ts");
-  const h3Exists = await lstat(h3ProviderPath).then(() => true).catch(() => false);
-  if (!h3Exists) {
+  const bundledH3Ver = minimaxH3ProviderSource.match(/const version\s*=\s*"([^"]+)"/)?.[1] || "1.6.0";
+  const currentH3Raw = await readFile(h3ProviderPath, "utf8").catch(() => "");
+  const currentH3Ver = currentH3Raw.match(/const version\s*=\s*"([^"]+)"/)?.[1] || "";
+  if (!currentH3Raw || currentH3Ver !== bundledH3Ver) {
     await writeFile(h3ProviderPath, minimaxH3ProviderSource, "utf8").catch(() => {});
   }
   setLocaleFallback(() => normalizeLocale((conf.get("settings", {}).ui as { language?: unknown } | undefined)?.language)
@@ -163,6 +165,9 @@ export async function createApp({
         client: String(body.client ?? "unknown").slice(0, 64),
         page: String(body.page ?? "").slice(0, 256),
         version: String(body.version ?? appVersion).slice(0, 32),
+        h3_version: String(body.h3_version ?? "1.6.0").slice(0, 32),
+        model_lane: String(body.model_lane ?? "").slice(0, 64),
+        last_job_id: String(body.last_job_id ?? "").slice(0, 128),
         ip: String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").slice(0, 64),
       };
       await appendFile(resolve(directory, "feedback.jsonl"), JSON.stringify(record) + "\n", "utf8");

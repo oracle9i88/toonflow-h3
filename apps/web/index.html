@@ -95,14 +95,16 @@
           submitBtn.disabled = true;
           statusEl.style.color = "#6e6e73";
           statusEl.textContent = "正在提交...";
-          var isDesktop = navigator.userAgent.indexOf("Electrobun") >= 0 || location.protocol === "views:" || location.hostname === "127.0.0.1";
+          var isAndroid = /Android/i.test(navigator.userAgent);
+          var isDesktop = !isAndroid && (navigator.userAgent.indexOf("Electrobun") >= 0 || location.protocol === "views:" || location.hostname === "127.0.0.1");
           var payload = {
             tags: tags,
             message: message,
             contact: contact,
-            client: isDesktop ? "macOS-App" : "Web",
+            client: isAndroid ? "Android-APK" : (isDesktop ? "macOS-App" : "Web"),
             page: location.pathname + location.hash,
-            version: "h3-v1.5.0"
+            version: "2.1.0",
+            h3_version: "h3-v1.6.0"
           };
           try {
             var r = await fetch(ENDPOINT, {
