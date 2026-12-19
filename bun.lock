@@ -1008,6 +1008,13 @@
         "express": "^5.2.1",
       },
     },
+    "packages/teams/mvDirectorTeam": {
+      "name": "@toonflow/team-mv-director",
+      "version": "1.2.0",
+      "devDependencies": {
+        "@toonflow/teams-scaffold": "workspace:*",
+      },
+    },
     "packages/teams/storyboardTeam": {
       "name": "@toonflow/team-storyboard",
       "version": "2.0.0",
@@ -1956,6 +1963,8 @@
     "@toonflow/server": ["@toonflow/server@workspace:apps/server"],
 
     "@toonflow/startup": ["@toonflow/startup@workspace:packages/startup"],
+
+    "@toonflow/team-mv-director": ["@toonflow/team-mv-director@workspace:packages/teams/mvDirectorTeam"],
 
     "@toonflow/team-storyboard": ["@toonflow/team-storyboard@workspace:packages/teams/storyboardTeam"],
 
