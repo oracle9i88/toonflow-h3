@@ -42,6 +42,7 @@ async function run(command: string[], cwd = staging) {
   if (await result.exited !== 0) throw new Error(`命令执行失败：${command[0]}`);
 }
 
+await run([process.execPath, "run", "build:teams"], projectRoot);
 await run([process.execPath, "run", "build:server"], projectRoot);
 await mkdir(buildRoot, { recursive: true });
 if (existsSync(staging)) {
@@ -61,8 +62,10 @@ const result = await Bun.build({
   define: { "process.env.appVersion": JSON.stringify(version) },
 });
 if (!result.success) throw new AggregateError(result.logs, "构建移动端服务失败");
-for (const directory of ["web", "nodes", "tools", "ext", "skills"]) {
-  await cp(join(projectRoot, "build", directory), join(payload, directory), { recursive: true });
+for (const directory of ["web", "nodes", "tools", "ext", "skills", "agents"]) {
+  if (existsSync(join(projectRoot, "build", directory))) {
+    await cp(join(projectRoot, "build", directory), join(payload, directory), { recursive: true });
+  }
 }
 // ACT: Photon 与 anydoc 按自身目录读取 WASM，沿用 server 的完整 external 包布局。
 // anydoc 原生平台包来自构建机（如 win32-x64），手机上无法加载，只保留包本体与 WASM 回退。

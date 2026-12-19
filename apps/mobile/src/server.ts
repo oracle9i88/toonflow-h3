@@ -114,6 +114,7 @@ if (connection.proxy) {
     nodesRoot: resolve(resources, "nodes"),
     extRoot: resolve(resources, "ext"),
     skillsRoot: resolve(resources, "skills"),
+    agentsRoot: resolve(resources, "agents"),
     pluginRevision: fromSource ? undefined : (await readFile(resolve(resources, "revision.txt"), "utf8")).trim(),
     // 移动端只作为单机或设备互联客户端运行，不承担多租户主机。
     mode: "standalone",
