@@ -5,78 +5,296 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Toonflow · MiniMax-H3</title>
     <style>
-      #h3-fb-btn {
-        position: fixed; right: 18px; bottom: 18px; z-index: 99998;
-        padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12);
-        background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-        color: #1d1d1f; font: 500 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.12); cursor: pointer; display: flex; align-items: center; gap: 6px;
+      #h3-dock-btn {
+        position: fixed; right: 16px; bottom: 16px; z-index: 99998;
+        padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12);
+        background: linear-gradient(135deg, #111827 0%, #1d4ed8 100%);
+        color: #fff; font: 600 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        box-shadow: 0 6px 22px rgba(29,78,216,0.34); cursor: pointer; display: flex; align-items: center; gap: 6px;
         transition: transform .15s ease, box-shadow .15s ease;
       }
-      #h3-fb-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
-      #h3-fb-panel {
-        position: fixed; right: 18px; bottom: 60px; z-index: 99999; width: 320px; padding: 16px;
-        border-radius: 14px; border: 1px solid rgba(0,0,0,0.12);
-        background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-        box-shadow: 0 12px 36px rgba(0,0,0,0.2); display: none;
+      #h3-dock-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(29,78,216,0.42); }
+      #h3-dock-menu {
+        position: fixed; right: 16px; bottom: 64px; z-index: 99999; width: min(350px, 92vw);
+        border-radius: 16px; border: 1px solid rgba(0,0,0,0.12);
+        background: rgba(255,255,255,0.97); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 14px 40px rgba(0,0,0,0.22); display: none; overflow: hidden;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: #1d1d1f;
       }
-      #h3-fb-panel.open { display: block; }
-      #h3-fb-panel h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
-      #h3-fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      #h3-dock-menu.open { display: block; }
+      .h3-hdr {
+        padding: 12px 14px; background: #f5f7fb; border-bottom: 1px solid rgba(0,0,0,0.08);
+        display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600;
+      }
+      .h3-tabs {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 10px;
+        background: #f5f7fb; border-bottom: 1px solid rgba(0,0,0,0.06);
+      }
+      .h3-tab {
+        padding: 7px 4px; border-radius: 9px; border: none; background: transparent;
+        font-size: 12px; font-weight: 500; color: #4b5563; cursor: pointer; text-align: center;
+      }
+      .h3-tab.active { background: #1d4ed8; color: #fff; font-weight: 600; }
+      .h3-pane { display: none; padding: 14px; max-height: 68vh; overflow-y: auto; }
+      .h3-pane.active { display: block; }
+      .h3-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin: 8px 0 4px; }
+      .h3-input, .h3-select, .h3-textarea {
+        width: 100%; box-sizing: border-box; border-radius: 9px; border: 1px solid #d1d5db;
+        padding: 8px 10px; font-size: 12px; background: #fff; color: #111827; font-family: inherit;
+      }
+      .h3-textarea { min-height: 64px; resize: vertical; }
+      .h3-btn-primary {
+        width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: none;
+        background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      .h3-btn-primary:disabled { opacity: 0.55; cursor: default; }
+      .h3-btn-secondary {
+        width: 100%; margin-top: 8px; padding: 8px; border-radius: 9px; border: 1px solid #d1d5db;
+        background: #f9fafb; color: #111827; font-size: 12px; font-weight: 600; cursor: pointer;
+      }
+      .h3-card {
+        background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px;
+        font-size: 12px; line-height: 1.55; color: #374151; margin-bottom: 8px;
+      }
+      .h3-card b { color: #111827; }
+      .h3-status { margin-top: 8px; font-size: 12px; min-height: 18px; line-height: 1.4; }
+      .h3-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
       .h3-fb-tag {
         padding: 4px 10px; border-radius: 999px; border: 1px solid #d2d2d7; background: #f5f5f7;
         font-size: 12px; cursor: pointer; user-select: none; color: #1d1d1f;
       }
-      .h3-fb-tag.active { background: #0071e3; border-color: #0071e3; color: #fff; }
-      #h3-fb-msg, #h3-fb-contact {
-        width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #d2d2d7;
-        padding: 8px 10px; font-size: 12px; margin-bottom: 8px; font-family: inherit; background: #fff; color: #1d1d1f;
-      }
-      #h3-fb-msg { min-height: 68px; resize: vertical; }
-      #h3-fb-submit {
-        width: 100%; padding: 8px; border-radius: 8px; border: none; background: #0071e3; color: #fff;
-        font-size: 13px; font-weight: 500; cursor: pointer;
-      }
-      #h3-fb-submit:disabled { opacity: 0.6; cursor: default; }
-      #h3-fb-status { margin-top: 6px; font-size: 12px; color: #248a3d; min-height: 16px; }
+      .h3-fb-tag.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+      #h3-enh-preview { width: 100%; border-radius: 10px; margin-top: 10px; display: none; background: #000; }
+      #h3-enh-dl { display: none; text-align: center; text-decoration: none; }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <button id="h3-fb-btn" type="button" title="遇到模糊、慢或报错？点此一键反馈">💬 体验反馈</button>
-    <div id="h3-fb-panel" role="dialog" aria-label="实时体验反馈">
-      <h4>
-        <span>MiniMax-H3 实时反馈</span>
-        <span id="h3-fb-close" style="cursor:pointer;font-size:16px;opacity:.6">×</span>
-      </h4>
-      <div id="h3-fb-tags">
-        <span class="h3-fb-tag" data-tag="画面偏糊">画面偏糊</span>
-        <span class="h3-fb-tag" data-tag="生成太慢">生成太慢</span>
-        <span class="h3-fb-tag" data-tag="口型不准">口型不准</span>
-        <span class="h3-fb-tag" data-tag="卡顿报错">卡顿报错</span>
-        <span class="h3-fb-tag" data-tag="功能建议">功能建议</span>
+    <button id="h3-dock-btn" type="button" title="打开 MiniMax-H3 × SeedVR2 导演台菜单">🎬 H3 导演台</button>
+
+    <div id="h3-dock-menu" role="dialog" aria-label="MiniMax-H3 导演台快捷菜单">
+      <div class="h3-hdr">
+        <span>🎬 H3 导演台 · v2.3.0</span>
+        <span id="h3-dock-close" style="cursor:pointer;font-size:18px;opacity:.6;padding:0 4px">×</span>
       </div>
-      <textarea id="h3-fb-msg" placeholder="说说具体场景、提示词或希望改进的地方（选填）..."></textarea>
-      <input id="h3-fb-contact" type="text" placeholder="微信/邮箱（选填，方便我们跟进）" />
-      <button id="h3-fb-submit" type="button">提交反馈</button>
-      <div id="h3-fb-status"></div>
+      <div class="h3-tabs">
+        <button class="h3-tab active" data-pane="enh" type="button">✨ 4K精修</button>
+        <button class="h3-tab" data-pane="mv" type="button">🎵 MV导演</button>
+        <button class="h3-tab" data-pane="quota" type="button">⚡ 档位/余额</button>
+        <button class="h3-tab" data-pane="fb" type="button">💬 反馈</button>
+      </div>
+
+      <!-- 面板 1: SeedVR2 一键 2K/4K 电影精修 -->
+      <div class="h3-pane active" id="h3-pane-enh">
+        <div class="h3-card">
+          <b>SeedVR2-3B 四卡一步扩散精修</b>（昇腾 910B1）：直接选手机里的 MP4，自动锁原色、保留原音轨，毛孔/睫毛/霓虹锐度跃升。
+        </div>
+        <label class="h3-label">MiniMax-H3 API Key（自动记住）</label>
+        <input id="h3-key-enh" class="h3-input" type="password" placeholder="粘贴您的内测 Key" />
+        <label class="h3-label">选择本地视频（MP4，≤50MB）</label>
+        <input id="h3-enh-file" class="h3-input" type="file" accept="video/mp4,video/*" />
+        <label class="h3-label">精修目标规格</label>
+        <select id="h3-enh-mode" class="h3-select">
+          <option value="1080p_master">1080p 电影质感精修（最快 · 5秒约65s）</option>
+          <option value="2k">2K 超分精修（2560×1440 · 细节极佳）</option>
+          <option value="4k">4K 电影母带（3840×2160 · 旗舰输出）</option>
+        </select>
+        <button id="h3-enh-run" class="h3-btn-primary" type="button">🚀 开始 SeedVR2 精修</button>
+        <div id="h3-enh-status" class="h3-status"></div>
+        <video id="h3-enh-preview" controls playsinline></video>
+        <a id="h3-enh-dl" class="h3-btn-secondary" download="seedvr2_enhanced.mp4">⬇️ 保存精修成片到设备</a>
+      </div>
+
+      <!-- 面板 2: NODY 同款音乐 MV 一键导演入口 -->
+      <div class="h3-pane" id="h3-pane-mv">
+        <div class="h3-card">
+          <b>🎵 NODY 模式 · 音乐+参考图一键出片</b><br />
+          1. 在画布拖入/上传 <b>音乐（MP3/WAV）</b> 与 <b>人物参考图</b>；<br />
+          2. 在对话栏选择 <b>「MV与短片一键导演」</b>，粘贴下方指令发送；<br />
+          3. Agent 自动按音乐拆镜并铺出全部首帧，<b>您点确认后</b> 自动调用 MiniMax-H3 真 1080p 并行出片 + 叠化合片！
+        </div>
+        <label class="h3-label">一键导演起手指令（可按需微调）</label>
+        <textarea id="h3-mv-prompt" class="h3-textarea">请启用 mvDirector 导演模式：读取我刚上传的音乐时长与人物参考图，按每镜5秒拆出完整电影分镜（保持同一人物面孔与服装），先在画布生成所有首帧图给我确认；我确认后再用 MiniMax-H3 v1.6.0 电影旗舰档批量生成1080p视频，并用柔和叠化与原声音乐合成完整MV成片。</textarea>
+        <button id="h3-mv-copy" class="h3-btn-primary" type="button">📋 一键复制导演指令</button>
+        <div id="h3-mv-status" class="h3-status"></div>
+        <div class="h3-card" style="margin-top:8px;background:#fffbeb;border-color:#fde68a">
+          💡 <b>提示</b>：生图与文字模型完全留空，在「设置 → 媒体供应商」填入您自己的生图 Key 即可；视频默认已直连 <b>MiniMax-H3 v1.6.0</b>（支持 1080p / 2K / 4K）。
+        </div>
+      </div>
+
+      <!-- 面板 3: 档位速览 & 配额余额 -->
+      <div class="h3-pane" id="h3-pane-quota">
+        <div class="h3-card">
+          <b>MiniMax-H3 v1.6.0 双车道 + SeedVR2 精修</b><br />
+          • <b>高清均衡档</b>：1080p ~27s · CleanVAE 无竖纹（1.0×）<br />
+          • <b>电影旗舰档</b>：1080p ~47s · BF16 4步中文招牌/动态极佳（1.8×）<br />
+          • <b>全能首尾帧</b>：支持图生/首尾帧/音频锁定驱动<br />
+          • <b>SeedVR2 精修</b>：在分辨率直接选 <code>2k</code> (+1.0×) 或 <code>4k</code> (+1.5×)
+        </div>
+        <label class="h3-label">查询 Key 余额（公网网关自动直连）</label>
+        <input id="h3-key-quota" class="h3-input" type="password" placeholder="输入 MiniMax-H3 API Key" />
+        <button id="h3-quota-btn" class="h3-btn-primary" type="button">🔍 查询剩余配额</button>
+        <div id="h3-quota-status" class="h3-status"></div>
+      </div>
+
+      <!-- 面板 4: 实时反馈 -->
+      <div class="h3-pane" id="h3-pane-fb">
+        <div class="h3-tags" id="h3-fb-tags">
+          <span class="h3-fb-tag" data-tag="画面偏糊">画面偏糊</span>
+          <span class="h3-fb-tag" data-tag="生成太慢">生成太慢</span>
+          <span class="h3-fb-tag" data-tag="4K精修体验">4K精修体验</span>
+          <span class="h3-fb-tag" data-tag="MV导演流程">MV导演流程</span>
+          <span class="h3-fb-tag" data-tag="卡顿报错">卡顿报错</span>
+          <span class="h3-fb-tag" data-tag="功能建议">功能建议</span>
+        </div>
+        <textarea id="h3-fb-msg" class="h3-textarea" placeholder="说说具体场景、提示词或希望改进的地方（选填）..."></textarea>
+        <input id="h3-fb-contact" class="h3-input" style="margin-top:6px" type="text" placeholder="微信/邮箱（选填，方便我们跟进）" />
+        <button id="h3-fb-submit" class="h3-btn-primary" type="button">提交实时反馈</button>
+        <div id="h3-fb-status" class="h3-status"></div>
+      </div>
     </div>
+
     <script>
       (function () {
-        var ENDPOINT = "https://1.95.69.170/api/feedback";
-        var btn = document.getElementById("h3-fb-btn");
-        var panel = document.getElementById("h3-fb-panel");
-        var closeBtn = document.getElementById("h3-fb-close");
+        var GW_BASE = "https://1.95.69.170/h3-api";
+        var FB_ENDPOINT = "https://1.95.69.170/api/feedback";
+        var KEY_STORE = "h3_saved_api_key_v1";
+
+        var dockBtn = document.getElementById("h3-dock-btn");
+        var dockMenu = document.getElementById("h3-dock-menu");
+        var closeBtn = document.getElementById("h3-dock-close");
+        var tabs = dockMenu.querySelectorAll(".h3-tab");
+        var panes = {
+          enh: document.getElementById("h3-pane-enh"),
+          mv: document.getElementById("h3-pane-mv"),
+          quota: document.getElementById("h3-pane-quota"),
+          fb: document.getElementById("h3-pane-fb")
+        };
+
+        var keyEnh = document.getElementById("h3-key-enh");
+        var keyQuota = document.getElementById("h3-key-quota");
+        var savedKey = "";
+        try { savedKey = localStorage.getItem(KEY_STORE) || ""; } catch (e) {}
+        if (savedKey) { keyEnh.value = savedKey; keyQuota.value = savedKey; }
+        function syncKey(v) {
+          var k = (v || "").trim();
+          keyEnh.value = k; keyQuota.value = k;
+          try { if (k) localStorage.setItem(KEY_STORE, k); } catch (e) {}
+          return k;
+        }
+
+        dockBtn.onclick = function () { dockMenu.classList.toggle("open"); };
+        closeBtn.onclick = function () { dockMenu.classList.remove("open"); };
+        tabs.forEach(function (t) {
+          t.onclick = function () {
+            var target = t.getAttribute("data-pane");
+            tabs.forEach(function (x) { x.classList.toggle("active", x === t); });
+            Object.keys(panes).forEach(function (k) { panes[k].classList.toggle("active", k === target); });
+          };
+        });
+
+        // 1. SeedVR2 2K/4K 精修直连
+        var enhRun = document.getElementById("h3-enh-run");
+        var enhFile = document.getElementById("h3-enh-file");
+        var enhMode = document.getElementById("h3-enh-mode");
+        var enhStatus = document.getElementById("h3-enh-status");
+        var enhPreview = document.getElementById("h3-enh-preview");
+        var enhDl = document.getElementById("h3-enh-dl");
+        var lastBlobUrl = "";
+
+        enhRun.onclick = async function () {
+          var apiKey = syncKey(keyEnh.value);
+          var file = enhFile.files && enhFile.files[0];
+          if (!apiKey) { enhStatus.style.color = "#d70015"; enhStatus.textContent = "请先填入 MiniMax-H3 API Key"; return; }
+          if (!file) { enhStatus.style.color = "#d70015"; enhStatus.textContent = "请先选择一段本地 MP4 视频"; return; }
+          if (file.size > 50 * 1024 * 1024) { enhStatus.style.color = "#d70015"; enhStatus.textContent = "视频超过 50MB，请截取 5–15 秒片段"; return; }
+          enhRun.disabled = true;
+          enhPreview.style.display = "none";
+          enhDl.style.display = "none";
+          enhStatus.style.color = "#1d4ed8";
+          enhStatus.textContent = "⏳ 正在上传并由四卡昇腾 910B1 SeedVR2-3B 精修中，请勿关闭页面（5秒视频约需 60–90 秒）...";
+          try {
+            var fd = new FormData();
+            fd.append("video", file, file.name || "input.mp4");
+            fd.append("mode", enhMode.value);
+            var r = await fetch(GW_BASE + "/v1/enhance", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + apiKey },
+              body: fd
+            });
+            if (!r.ok) {
+              var txt = await r.text().catch(function () { return ""; });
+              throw new Error("HTTP " + r.status + " " + txt.slice(0, 120));
+            }
+            var wall = r.headers.get("X-SeedVR2-Wall-S") || "";
+            var tgt = r.headers.get("X-SeedVR2-Target") || enhMode.value;
+            var blob = await r.blob();
+            if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+            lastBlobUrl = URL.createObjectURL(blob);
+            enhPreview.src = lastBlobUrl;
+            enhPreview.style.display = "block";
+            enhDl.href = lastBlobUrl;
+            enhDl.download = "seedvr2_" + enhMode.value + "_" + Date.now() + ".mp4";
+            enhDl.style.display = "block";
+            enhStatus.style.color = "#15803d";
+            enhStatus.textContent = "✅ 精修完成！规格 " + tgt + (wall ? " · 耗时 " + wall + "s" : "");
+          } catch (err) {
+            enhStatus.style.color = "#d70015";
+            enhStatus.textContent = "精修失败：" + (err && err.message ? err.message : String(err));
+          } finally {
+            enhRun.disabled = false;
+          }
+        };
+
+        // 2. MV 导演一键复制指令
+        var mvCopy = document.getElementById("h3-mv-copy");
+        var mvPrompt = document.getElementById("h3-mv-prompt");
+        var mvStatus = document.getElementById("h3-mv-status");
+        mvCopy.onclick = async function () {
+          try {
+            await navigator.clipboard.writeText(mvPrompt.value);
+            mvStatus.style.color = "#15803d";
+            mvStatus.textContent = "✅ 已复制！直接粘贴到对话输入框发送即可。";
+          } catch (e) {
+            mvPrompt.select();
+            document.execCommand("copy");
+            mvStatus.style.color = "#15803d";
+            mvStatus.textContent = "✅ 已选中并复制！";
+          }
+        };
+
+        // 3. 余额查询
+        var quotaBtn = document.getElementById("h3-quota-btn");
+        var quotaStatus = document.getElementById("h3-quota-status");
+        quotaBtn.onclick = async function () {
+          var apiKey = syncKey(keyQuota.value);
+          if (!apiKey) { quotaStatus.style.color = "#d70015"; quotaStatus.textContent = "请先填入 API Key"; return; }
+          quotaBtn.disabled = true;
+          quotaStatus.style.color = "#4b5563";
+          quotaStatus.textContent = "正在查询...";
+          try {
+            var r = await fetch(GW_BASE + "/v1/usage", { headers: { Authorization: "Bearer " + apiKey } });
+            var d = await r.json();
+            if (!r.ok) throw new Error(d.detail || ("HTTP " + r.status));
+            quotaStatus.style.color = "#15803d";
+            quotaStatus.textContent = d.quota === "unlimited"
+              ? "✅ 无限配额账号（已用 " + (d.used_units || 0) + " 支）"
+              : "✅ 剩余 " + d.remaining_units + " 支 / 总额 " + d.quota_units + " 支（已用 " + d.used_units + " 支）";
+          } catch (err) {
+            quotaStatus.style.color = "#d70015";
+            quotaStatus.textContent = "查询失败：" + (err && err.message ? err.message : String(err));
+          } finally {
+            quotaBtn.disabled = false;
+          }
+        };
+
+        // 4. 实时反馈
         var tagsWrap = document.getElementById("h3-fb-tags");
         var msgEl = document.getElementById("h3-fb-msg");
         var contactEl = document.getElementById("h3-fb-contact");
         var submitBtn = document.getElementById("h3-fb-submit");
-        var statusEl = document.getElementById("h3-fb-status");
+        var fbStatus = document.getElementById("h3-fb-status");
         var selected = new Set();
-
-        btn.onclick = function () { panel.classList.toggle("open"); statusEl.textContent = ""; };
-        closeBtn.onclick = function () { panel.classList.remove("open"); };
         tagsWrap.onclick = function (e) {
           var t = e.target && e.target.getAttribute && e.target.getAttribute("data-tag");
           if (!t) return;
@@ -87,42 +305,34 @@
           var tags = Array.from(selected);
           var message = (msgEl.value || "").trim();
           var contact = (contactEl.value || "").trim();
-          if (!tags.length && !message) {
-            statusEl.style.color = "#d70015";
-            statusEl.textContent = "请至少点选一个标签或输入内容";
-            return;
-          }
+          if (!tags.length && !message) { fbStatus.style.color = "#d70015"; fbStatus.textContent = "请至少点选一个标签或输入内容"; return; }
           submitBtn.disabled = true;
-          statusEl.style.color = "#6e6e73";
-          statusEl.textContent = "正在提交...";
+          fbStatus.style.color = "#4b5563";
+          fbStatus.textContent = "正在提交...";
           var isAndroid = /Android/i.test(navigator.userAgent);
           var isDesktop = !isAndroid && (navigator.userAgent.indexOf("Electrobun") >= 0 || location.protocol === "views:" || location.hostname === "127.0.0.1");
-          var payload = {
-            tags: tags,
-            message: message,
-            contact: contact,
-            client: isAndroid ? "Android-APK" : (isDesktop ? "macOS-App" : "Web"),
-            page: location.pathname + location.hash,
-            version: "2.2.0",
-            h3_version: "h3-v1.6.0"
-          };
           try {
-            var r = await fetch(ENDPOINT, {
+            var r = await fetch(FB_ENDPOINT, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
+              body: JSON.stringify({
+                tags: tags, message: message, contact: contact,
+                client: isAndroid ? "Android-APK" : (isDesktop ? "macOS-App" : "Web"),
+                page: location.pathname + location.hash,
+                version: "2.3.0",
+                h3_version: "h3-v1.6.1+seedvr2"
+              })
             });
             var data = await r.json().catch(function () { return {}; });
             if (!r.ok || !data.ok) throw new Error(data.error || ("HTTP " + r.status));
-            statusEl.style.color = "#248a3d";
-            statusEl.textContent = "已收到！我们马上跟进处理。";
+            fbStatus.style.color = "#15803d";
+            fbStatus.textContent = "✅ 已收到！我们马上跟进处理。";
             msgEl.value = "";
             selected.clear();
             tagsWrap.querySelectorAll(".h3-fb-tag").forEach(function (el) { el.classList.remove("active"); });
-            setTimeout(function () { panel.classList.remove("open"); }, 1400);
           } catch (err) {
-            statusEl.style.color = "#d70015";
-            statusEl.textContent = "提交失败：" + (err && err.message ? err.message : String(err));
+            fbStatus.style.color = "#d70015";
+            fbStatus.textContent = "提交失败：" + (err && err.message ? err.message : String(err));
           } finally {
             submitBtn.disabled = false;
           }
