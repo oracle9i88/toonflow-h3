@@ -1,4 +1,4 @@
-const version = "1.6.0";
+const version = "1.6.1";
 const DEFAULT_BASE_URL = "https://1.95.69.170/h3-api";
 
 const rules = [
@@ -96,6 +96,7 @@ export default {
     "国产昇腾 910B1 集群部署的 MiniMax-H3 全能音视频引擎（`minimax-h3-v1.6.0` · `CleanVAE` 768p 基底无网格全面升级）：\n" +
     "- **高清均衡版 (`minimax-h3-fast`)**：pi-H3 1.5 + 768p→1080p + CleanVAE，约 **27 秒/5s**，彻底消除竖纹与锯齿，人像睫毛与霓虹锐利通透（`1.0×` 配额）。\n" +
     "- **电影旗舰版 (`minimax-h3-cinema`)**：FlashGen 4-step BF16 Dense + CleanVAE，约 **47 秒/5s**，中文招牌、肤色口型与高动态水雾达电影级（`1.8×` 配额，较旧 25 步提速 2.5×）。\n" +
+    "- **SeedVR2 2K/4K 电影精修**：在分辨率直接选择 **`2k`**（+1.0×）或 **`4k`**（+1.5×），.152 出片后自动走 25G 内网交 .151 四卡 SeedVR2-3B 一步扩散精修母带！\n" +
     "- **全能首尾帧版 (`minimax-h3-omni`)**：支持图生视频（I2V）、首尾帧过渡（FL2VA）与外部音频锁定驱动口型。\n" +
     "- **许可提示**：成片须保留 MiniMax H3 标识，禁止在美/欧/英/韩等受限地区分发。",
   rules,
@@ -114,7 +115,7 @@ export default {
       durationResolutionMap: [
         {
           duration: [5, 8, 10, 15],
-          resolution: ["1080p", "768p", "540p"],
+          resolution: ["1080p", "2k", "4k", "768p", "540p"],
           ratio: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
         },
         {
@@ -138,7 +139,7 @@ export default {
       durationResolutionMap: [
         {
           duration: [5, 8, 10, 15],
-          resolution: ["1080p", "768p", "540p"],
+          resolution: ["1080p", "2k", "4k", "768p", "540p"],
           ratio: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
         },
       ],
@@ -164,7 +165,7 @@ export default {
       durationResolutionMap: [
         {
           duration: [5, 8, 10, 15],
-          resolution: ["1080p", "768p", "540p"],
+          resolution: ["1080p", "2k", "4k", "768p", "540p"],
           ratio: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
         },
       ],
@@ -220,10 +221,12 @@ export default {
       mult = 1.8;
       tip = "电影旗舰档按 1.8× 配额计费（失败自动退回）";
     }
-    const units = Number(((sec * mult) / 30).toFixed(3));
+    const enhExtra = request.resolution === "4k" ? 1.5 : request.resolution === "2k" ? 1.0 : 0;
+    const totalMult = Number((mult + enhExtra).toFixed(2));
+    const units = Number(((sec * totalMult) / 30).toFixed(3));
     return {
       price: `预计消耗 ${units} 支`,
-      tips: tip,
+      tips: enhExtra > 0 ? `${tip.replace("（失败自动退回）", "")} + SeedVR2 ${request.resolution?.toUpperCase()} 精修 (+${enhExtra}×，失败自动退回)` : tip,
       totalAmount: units,
     };
   },
