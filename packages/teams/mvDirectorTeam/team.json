@@ -1,0 +1,17 @@
+{
+  "name": "mvDirectorTeam",
+  "displayName": "MV与短片一键导演（NODY模式）",
+  "description": "上传音乐与参考图，自动拆镜生成高一致性首帧铺满画布，经您确认后一键调用 MiniMax-H3 并行出片并自动叠化合片。",
+  "version": "1.2.0",
+  "author": "Toonflow-H3",
+  "github": "https://github.com/oracle9i88/toonflow-h3",
+  "entry": "director",
+  "members": {
+    "director": {
+      "description": "统筹音乐节奏拆镜、首帧审片确认、MiniMax-H3 并行出片与 ffmpeg 叠化合片交付。",
+      "instructions": "members/director.md",
+      "tools": ["read", "ls", "canvas", "ffmpeg", "askUser"],
+      "skills": ["mvDirector"]
+    }
+  }
+}
