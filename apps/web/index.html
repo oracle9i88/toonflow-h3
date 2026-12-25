@@ -74,20 +74,20 @@
 
     <div id="h3-dock-menu" role="dialog" aria-label="MiniMax-H3 导演台快捷菜单">
       <div class="h3-hdr">
-        <span>🎬 H3 导演台 · v2.3.0</span>
+        <span>🎬 H3 导演台 · v2.4.0</span>
         <span id="h3-dock-close" style="cursor:pointer;font-size:18px;opacity:.6;padding:0 4px">×</span>
       </div>
       <div class="h3-tabs">
-        <button class="h3-tab active" data-pane="enh" type="button">✨ 4K精修</button>
-        <button class="h3-tab" data-pane="mv" type="button">🎵 MV导演</button>
+        <button class="h3-tab active" data-pane="mv" type="button">🎬 NODY导演</button>
+        <button class="h3-tab" data-pane="enh" type="button">✨ 7B精修</button>
         <button class="h3-tab" data-pane="quota" type="button">⚡ 档位/余额</button>
         <button class="h3-tab" data-pane="fb" type="button">💬 反馈</button>
       </div>
 
-      <!-- 面板 1: SeedVR2 一键 2K/4K 电影精修 -->
-      <div class="h3-pane active" id="h3-pane-enh">
+      <!-- 面板 1: SeedVR2-7B-Sharp 一键 1080p/2K/4K 锐化精修 -->
+      <div class="h3-pane" id="h3-pane-enh">
         <div class="h3-card">
-          <b>SeedVR2-3B 四卡一步扩散精修</b>（昇腾 910B1）：直接选手机里的 MP4，自动锁原色、保留原音轨，毛孔/睫毛/霓虹锐度跃升。
+          <b>SeedVR2-7B-Sharp 8.24B 锐化版四卡精修</b>（昇腾 910B1）：直接选本地 MP4，小波锁原色、两步无损保留原音轨，毛孔/发丝/霓虹字锐度全面跃升。
         </div>
         <label class="h3-label">MiniMax-H3 API Key（自动记住）</label>
         <input id="h3-key-enh" class="h3-input" type="password" placeholder="粘贴您的内测 Key" />
@@ -95,41 +95,46 @@
         <input id="h3-enh-file" class="h3-input" type="file" accept="video/mp4,video/*" />
         <label class="h3-label">精修目标规格</label>
         <select id="h3-enh-mode" class="h3-select">
-          <option value="1080p_master">1080p 电影质感精修（最快 · 5秒约65s）</option>
+          <option value="1080p_master">1080p 7B-Sharp 电影锐化（最快 · 5秒约55s）</option>
           <option value="2k">2K 超分精修（2560×1440 · 细节极佳）</option>
           <option value="4k">4K 电影母带（3840×2160 · 旗舰输出）</option>
         </select>
-        <button id="h3-enh-run" class="h3-btn-primary" type="button">🚀 开始 SeedVR2 精修</button>
+        <button id="h3-enh-run" class="h3-btn-primary" type="button">🚀 开始 SeedVR2-7B-Sharp 精修</button>
         <div id="h3-enh-status" class="h3-status"></div>
         <video id="h3-enh-preview" controls playsinline></video>
-        <a id="h3-enh-dl" class="h3-btn-secondary" download="seedvr2_enhanced.mp4">⬇️ 保存精修成片到设备</a>
+        <a id="h3-enh-dl" class="h3-btn-secondary" download="seedvr2_7b_sharp.mp4">⬇️ 保存精修成片到设备</a>
       </div>
 
-      <!-- 面板 2: NODY 同款音乐 MV 一键导演入口 -->
-      <div class="h3-pane" id="h3-pane-mv">
+      <!-- 面板 2: NODY 升级版 · 三合一视觉导演舱 -->
+      <div class="h3-pane active" id="h3-pane-mv">
         <div class="h3-card">
-          <b>🎵 NODY 模式 · 音乐+参考图一键出片</b><br />
-          1. 在画布拖入/上传 <b>音乐（MP3/WAV）</b> 与 <b>人物参考图</b>；<br />
-          2. 在对话栏选择 <b>「MV与短片一键导演」</b>，粘贴下方指令发送；<br />
-          3. Agent 自动按音乐拆镜并铺出全部首帧，<b>您点确认后</b> 自动调用 MiniMax-H3 真 1080p 并行出片 + 叠化合片！
+          <b>🎬 NODY 升级版 · 三合一全能导演（成本仅 1/5）</b><br />
+          1. 拖入/上传 <b>音乐（MP3/WAV）</b> 或 <b>人物/风格参考图</b>；<br />
+          2. 点选下方制片模板并一键复制，在对话栏选 <b>「全能视觉导演」</b> 发送；<br />
+          3. 先出<b>多宫格锁脸 + 2K 逐帧关键帧 / 角色三视图</b>给您审片，<b>确认后</b>自动调 MiniMax-H3 FL2VA 并行出片 + 叠化合片！
+        </div>
+        <div class="h3-tags" id="h3-mv-modes" style="margin-bottom:6px">
+          <span class="h3-fb-tag active" data-mv-mode="mv">🎵 音乐MV卡点</span>
+          <span class="h3-fb-tag" data-mv-mode="kf">🎬 首尾帧一镜到底</span>
+          <span class="h3-fb-tag" data-mv-mode="drama">🎭 短剧三视图防串脸</span>
         </div>
         <label class="h3-label">一键导演起手指令（可按需微调）</label>
-        <textarea id="h3-mv-prompt" class="h3-textarea">请启用 mvDirector 导演模式：读取我刚上传的音乐时长与人物参考图，按每镜5秒拆出完整电影分镜（保持同一人物面孔与服装），先在画布生成所有首帧图给我确认；我确认后再用 MiniMax-H3 v1.6.0 电影旗舰档批量生成1080p视频，并用柔和叠化与原声音乐合成完整MV成片。</textarea>
+        <textarea id="h3-mv-prompt" class="h3-textarea">请启用 mvDirector 导演模式（音乐MV）：读取我上传的音乐时长与人物参考图，按每镜5秒拆出完整电影分镜；先生成1张多宫格定妆预览锁定人物与色调，再并行重绘为N张独立2K高清关键帧铺满画布给我确认；我确认后再用 MiniMax-H3 v1.6.1 电影旗舰档并行出片，并用0.5秒柔和叠化与原声音乐合成完整MV成片。</textarea>
         <button id="h3-mv-copy" class="h3-btn-primary" type="button">📋 一键复制导演指令</button>
         <div id="h3-mv-status" class="h3-status"></div>
         <div class="h3-card" style="margin-top:8px;background:#fffbeb;border-color:#fde68a">
-          💡 <b>提示</b>：生图与文字模型完全留空，在「设置 → 媒体供应商」填入您自己的生图 Key 即可；视频默认已直连 <b>MiniMax-H3 v1.6.0</b>（支持 1080p / 2K / 4K）。
+          💡 <b>零绑定说明</b>：生图与文字模型复用您在「设置 → 媒体供应商」自填的 Key；视频已直连 <b>MiniMax-H3 v1.6.1</b>（内置高速动作/飞鸟自动防糊）+ <b>SeedVR2-7B-Sharp</b> 4K 精修。
         </div>
       </div>
 
       <!-- 面板 3: 档位速览 & 配额余额 -->
       <div class="h3-pane" id="h3-pane-quota">
         <div class="h3-card">
-          <b>MiniMax-H3 v1.6.0 双车道 + SeedVR2 精修</b><br />
+          <b>MiniMax-H3 v1.6.1 + SeedVR2-7B-Sharp</b><br />
           • <b>高清均衡档</b>：1080p ~27s · CleanVAE 无竖纹（1.0×）<br />
-          • <b>电影旗舰档</b>：1080p ~47s · BF16 4步中文招牌/动态极佳（1.8×）<br />
-          • <b>全能首尾帧</b>：支持图生/首尾帧/音频锁定驱动<br />
-          • <b>SeedVR2 精修</b>：在分辨率直接选 <code>2k</code> (+1.0×) 或 <code>4k</code> (+1.5×)
+          • <b>电影旗舰档</b>：1080p ~47s · BF16 4步 + 自动高速动作防糊（1.8×）<br />
+          • <b>全能首尾帧</b>：支持相邻关键帧 FL2VA 无缝过渡/音频锁定<br />
+          • <b>7B-Sharp 精修</b>：分辨率选 <code>2k</code> (+1.0×) 或 <code>4k</code> (+1.5×) 自动触发 8.24B 锐化
         </div>
         <label class="h3-label">查询 Key 余额（公网网关自动直连）</label>
         <input id="h3-key-quota" class="h3-input" type="password" placeholder="输入 MiniMax-H3 API Key" />
@@ -212,7 +217,7 @@
           enhPreview.style.display = "none";
           enhDl.style.display = "none";
           enhStatus.style.color = "#1d4ed8";
-          enhStatus.textContent = "⏳ 正在上传并由四卡昇腾 910B1 SeedVR2-3B 精修中，请勿关闭页面（5秒视频约需 60–90 秒）...";
+          enhStatus.textContent = "⏳ 正在上传并由四卡昇腾 910B1 SeedVR2-7B-Sharp 精修中，请勿关闭页面（5秒视频约需 55–85 秒）...";
           try {
             var fd = new FormData();
             fd.append("video", file, file.name || "input.mp4");
@@ -227,6 +232,7 @@
               throw new Error("HTTP " + r.status + " " + txt.slice(0, 120));
             }
             var wall = r.headers.get("X-SeedVR2-Wall-S") || "";
+            var mdl = r.headers.get("X-SeedVR2-Model") || "SeedVR2-7B-Sharp";
             var tgt = r.headers.get("X-SeedVR2-Target") || enhMode.value;
             var blob = await r.blob();
             if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
@@ -234,10 +240,10 @@
             enhPreview.src = lastBlobUrl;
             enhPreview.style.display = "block";
             enhDl.href = lastBlobUrl;
-            enhDl.download = "seedvr2_" + enhMode.value + "_" + Date.now() + ".mp4";
+            enhDl.download = "seedvr2_7b_" + enhMode.value + "_" + Date.now() + ".mp4";
             enhDl.style.display = "block";
             enhStatus.style.color = "#15803d";
-            enhStatus.textContent = "✅ 精修完成！规格 " + tgt + (wall ? " · 耗时 " + wall + "s" : "");
+            enhStatus.textContent = "✅ " + mdl + " 精修完成！规格 " + tgt + (wall ? " · 耗时 " + wall + "s" : "");
           } catch (err) {
             enhStatus.style.color = "#d70015";
             enhStatus.textContent = "精修失败：" + (err && err.message ? err.message : String(err));
@@ -246,10 +252,27 @@
           }
         };
 
-        // 2. MV 导演一键复制指令
+        // 2. NODY 升级版三合一导演模式切换 + 一键复制指令
+        var mvModes = document.getElementById("h3-mv-modes");
         var mvCopy = document.getElementById("h3-mv-copy");
         var mvPrompt = document.getElementById("h3-mv-prompt");
         var mvStatus = document.getElementById("h3-mv-status");
+        var MV_TEMPLATES = {
+          mv: "请启用 mvDirector 导演模式（音乐MV）：读取我上传的音乐时长与人物参考图，按每镜5秒拆出完整电影分镜；先生成1张多宫格定妆预览锁定人物与色调，再并行重绘为N张独立2K高清关键帧铺满画布给我确认；我确认后再用 MiniMax-H3 v1.6.1 电影旗舰档并行出片，并用0.5秒柔和叠化与原声音乐合成完整MV成片。",
+          kf: "请启用 mvDirector 首尾帧无缝过渡模式：根据我的主题与参考图规划 4-6 个连续关键帧脚本；先出1张多宫格预览锁定统一画风，再并行重绘为独立2K高清关键帧给我审片确认；确认后将相邻两帧（第i帧→第i+1帧）作为首尾帧输入，并行调用 MiniMax-H3 FL2VA 全能档生成丝滑过渡片段并合成一镜到底成片。",
+          drama: "请启用 mvDirector 短剧工业化制片模式：先从我的故事/剧本提取全部角色、场景与关键道具，并行生成「单角色三视图」与「场景多视角图」；再按分镜精准接线（每镜仅连入本镜出场角色图，杜绝串脸）生成分镜高清首帧给我审片；确认后批量调用 MiniMax-H3 v1.6.1 出片并合片交付。"
+        };
+        if (mvModes) {
+          mvModes.onclick = function (e) {
+            var m = e.target && e.target.getAttribute && e.target.getAttribute("data-mv-mode");
+            if (!m || !MV_TEMPLATES[m]) return;
+            mvModes.querySelectorAll("[data-mv-mode]").forEach(function (el) {
+              el.classList.toggle("active", el.getAttribute("data-mv-mode") === m);
+            });
+            mvPrompt.value = MV_TEMPLATES[m];
+            mvStatus.textContent = "";
+          };
+        }
         mvCopy.onclick = async function () {
           try {
             await navigator.clipboard.writeText(mvPrompt.value);
@@ -319,8 +342,8 @@
                 tags: tags, message: message, contact: contact,
                 client: isAndroid ? "Android-APK" : (isDesktop ? "macOS-App" : "Web"),
                 page: location.pathname + location.hash,
-                version: "2.3.0",
-                h3_version: "h3-v1.6.1+seedvr2"
+                version: "2.4.0",
+                h3_version: "h3-v1.6.1+seedvr2-7b-sharp"
               })
             });
             var data = await r.json().catch(function () { return {}; });
