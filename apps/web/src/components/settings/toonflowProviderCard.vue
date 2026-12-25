@@ -1,5 +1,5 @@
 <template>
-  <el-card class="officialProvider" shadow="never">
+  <el-card v-if="false" class="officialProvider" shadow="never">
     <div class="providerContent">
       <div class="providerMark" aria-hidden="true">
         <img class="providerLogo" :src="logoUrl" alt="" />

@@ -8,7 +8,7 @@
           <p v-if="account.contact">{{ account.contact }}</p>
         </div>
         <div class="profileActions">
-          <el-button tag="a" href="https://api.toonflow.net/console/preview" target="_blank" rel="noopener noreferrer" text type="primary" :icon="IconExternalLink">更多账号信息</el-button>
+          <el-button v-if="false" tag="a" href="https://api.toonflow.net/console/preview" target="_blank" rel="noopener noreferrer" text type="primary" :icon="IconExternalLink">更多账号信息</el-button>
           <el-button text :icon="IconRefresh" :loading="overviewLoading" :disabled="loggingOut" @click="refreshAccount">刷新</el-button>
           <el-button text type="danger" :icon="IconLogout" :loading="loggingOut" @click="logout">退出登录</el-button>
         </div>
@@ -23,7 +23,7 @@
             <section class="summaryCard" aria-label="本金余额">
               <div class="summaryLabel"><span>本金余额</span><icon-wallet :size="20" aria-hidden="true" /></div>
               <strong>{{ formatMoney(previewData?.totalPoints) }}</strong>
-              <el-button class="rechargeButton" type="primary" :icon="IconCreditCard" @click="accountTab = 'wallet'">充值</el-button>
+              <el-button v-if="false" class="rechargeButton" type="primary" :icon="IconCreditCard" @click="accountTab = 'wallet'">充值</el-button>
             </section>
             <section class="summaryCard" aria-label="可用赠送金">
               <div class="summaryLabel"><span>可用赠送金</span><icon-gift :size="20" aria-hidden="true" /></div>
@@ -193,7 +193,7 @@ const walletPanel = ref<InstanceType<typeof wallet>>();
 const walletLoading = ref(false);
 const subAccountsPanel = ref<InstanceType<typeof subAccounts>>();
 const subAccountsLoading = ref(false);
-const accountOptions = [{ label: "总览", value: "overview" }, { label: "钱包", value: "wallet" }, { label: "任务记录", value: "taskRecords" }, { label: "凭证", value: "subAccounts" }, { label: "模型列表", value: "models" }];
+const accountOptions = [{ label: "总览", value: "overview" }, { label: "任务记录", value: "taskRecords" }, { label: "凭证", value: "subAccounts" }, { label: "模型列表", value: "models" }];
 const previewData = ref<PreviewData>();
 const usageStatistics = ref<UsageStatistics>();
 const previewLoading = ref(false);

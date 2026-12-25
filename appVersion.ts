@@ -1,1 +1,1 @@
-export const appVersion = process.env.appVersion?.trim() || "2.4.0";
+export const appVersion = process.env.appVersion?.trim() || "2.4.1";

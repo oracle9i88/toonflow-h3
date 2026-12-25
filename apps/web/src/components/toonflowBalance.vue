@@ -1,5 +1,5 @@
 <template>
-  <el-popover v-if="balanceShown" v-model:visible="balanceVisible" trigger="click" placement="bottom-end" :width="360" :popperStyle="{ maxWidth: 'calc(100vw - 32px)' }" :showArrow="false" @show="refreshPreview">
+  <el-popover v-if="false && balanceShown" v-model:visible="balanceVisible" trigger="click" placement="bottom-end" :width="360" :popperStyle="{ maxWidth: 'calc(100vw - 32px)' }" :showArrow="false" @show="refreshPreview">
     <template #reference>
       <button type="button" class="balanceItem" :aria-busy="loading" :aria-expanded="balanceVisible" :title="error || '账户余额'" aria-label="账号与余额">
         <icon-bolt :size="16" aria-hidden="true" />

@@ -101,7 +101,7 @@
       </div>
     </el-card>
 
-    <section v-if="!publicWeb" class="sponsorPanel" aria-label="赞助商">
+    <section v-if="false && !publicWeb" class="sponsorPanel" aria-label="赞助商">
       <h3 class="sponsorTitle">
         <icon-gift :size="20" aria-hidden="true" />
         赞助商
