@@ -18,7 +18,7 @@
           </el-dropdown-item>
           <el-dropdown-item v-if="!publicWeb" class="accountMenuItem" :icon="IconBrandGithub" command="github">Github</el-dropdown-item>
           <el-dropdown-item v-if="loggedIn" class="accountMenuItem" :icon="IconLogout" command="logout" :disabled="loggingOut">退出登录</el-dropdown-item>
-          <el-dropdown-item v-else class="accountMenuItem" :icon="IconLogin" command="account">登录</el-dropdown-item>
+          <el-dropdown-item v-else-if="publicWeb" class="accountMenuItem" :icon="IconLogin" command="account">登录</el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -92,7 +92,7 @@ async function handleCommand(command: string) {
   if (command === "settings") emit("openSettings");
   if (command === "account") emit("openAccount");
   if (command === "deviceLink") emit("openDeviceLink");
-  if (command === "github") window.open("https://github.com/HBAI-Ltd/Toonflow-app", "_blank", "noopener,noreferrer");
+  if (command === "github") window.open("https://github.com/oracle9i88/toonflow-h3", "_blank", "noopener,noreferrer");
   if (command !== "logout" || loggingOut.value) return;
   loggingOut.value = true;
   try {

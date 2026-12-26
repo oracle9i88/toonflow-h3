@@ -74,7 +74,7 @@
 
     <div id="h3-dock-menu" role="dialog" aria-label="MiniMax-H3 导演台快捷菜单">
       <div class="h3-hdr">
-        <span>🎬 H3 导演台 · v2.4.1</span>
+        <span>🎬 H3 导演台 · v2.5.0</span>
         <span id="h3-dock-close" style="cursor:pointer;font-size:18px;opacity:.6;padding:0 4px">×</span>
       </div>
       <div class="h3-tabs">
@@ -122,15 +122,16 @@
         <textarea id="h3-mv-prompt" class="h3-textarea">请启用 mvDirector 导演模式（音乐MV）：读取我上传的音乐时长与人物参考图，按每镜5秒拆出完整电影分镜；先生成1张多宫格定妆预览锁定人物与色调，再并行重绘为N张独立2K高清关键帧铺满画布给我确认；我确认后再用 MiniMax-H3 v1.6.1 电影旗舰档并行出片，并用0.5秒柔和叠化与原声音乐合成完整MV成片。</textarea>
         <button id="h3-mv-copy" class="h3-btn-primary" type="button">📋 一键复制导演指令</button>
         <div id="h3-mv-status" class="h3-status"></div>
-        <div class="h3-card" style="margin-top:8px;background:#fffbeb;border-color:#fde68a">
-          💡 <b>零绑定说明</b>：生图与文字模型复用您在「设置 → 媒体供应商」自填的 Key；视频已直连 <b>MiniMax-H3 v1.6.1</b>（内置高速动作/飞鸟自动防糊）+ <b>SeedVR2-7B-Sharp</b> 4K 精修。
+        <div class="h3-card" style="margin-top:8px;background:#ecfdf5;border-color:#a7f3d0">
+          ✅ <b>一密通生图 + 视频（彻底免充值）</b>：已内置 <b>MiniMax-H3 高清画图（0.05支/张）</b> 与 <b>MiniMax-H3 v1.6.2 视频</b> + <b>SeedVR2-7B-Sharp 4K 精修</b>，只需在「设置 → 媒体模型」填入同一张 H3 Key 即可全流程出片！
         </div>
       </div>
 
       <!-- 面板 3: 档位速览 & 配额余额 -->
       <div class="h3-pane" id="h3-pane-quota">
         <div class="h3-card">
-          <b>MiniMax-H3 v1.6.1 + SeedVR2-7B-Sharp</b><br />
+          <b>MiniMax-H3 v1.6.2 + SeedVR2-7B-Sharp</b><br />
+          • <b>高清画图</b>：1080p ~22s · 同一 H3 Key 免充值直出确认图/分镜图（0.05支/张）<br />
           • <b>高清均衡档</b>：1080p ~27s · CleanVAE 无竖纹（1.0×）<br />
           • <b>电影旗舰档</b>：1080p ~47s · BF16 4步 + 自动高速动作防糊（1.8×）<br />
           • <b>全能首尾帧</b>：支持相邻关键帧 FL2VA 无缝过渡/音频锁定<br />
@@ -342,8 +343,8 @@
                 tags: tags, message: message, contact: contact,
                 client: isAndroid ? "Android-APK" : (isDesktop ? "macOS-App" : "Web"),
                 page: location.pathname + location.hash,
-                version: "2.4.1",
-                h3_version: "h3-v1.6.1+seedvr2-7b-sharp"
+                version: "2.5.0",
+                h3_version: "h3-v1.6.2+seedvr2-7b-sharp"
               })
             });
             var data = await r.json().catch(function () { return {}; });

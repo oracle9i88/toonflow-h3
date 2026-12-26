@@ -71,13 +71,20 @@ export async function createApp({
   });
   if (providerDirectoryInfo) {
     if (providerDirectoryInfo.isSymbolicLink() || !providerDirectoryInfo.isDirectory()) throw new Error("供应商目录不能是符号链接或文件");
-    // ACT: 仅迁移清理已移除的内置适配文件；不递归删除目录，不改其他用户供应商。
+    // ACT: 迁移清理已移除的内置适配文件及上游官方收费供应商（toonflow.ts），防止旧登录缓存误触发充值扣费。
     for (const file of await readdir(providerDirectory, { withFileTypes: true })) {
-      if (file.name.toLowerCase() !== "tfrouter.ts" || (!file.isFile() && !file.isSymbolicLink())) continue;
+      const lower = file.name.toLowerCase();
+      if ((lower !== "tfrouter.ts" && lower !== "toonflow.ts" && !lower.startsWith("._")) || (!file.isFile() && !file.isSymbolicLink())) continue;
       await unlink(resolve(providerDirectory, file.name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
       });
     }
+  }
+  // 独立部署版永久禁用并清理残留的上游 Toonflow 官方账号与供应商缓存
+  const savedSettings = conf.get("settings", {}) as Record<string, unknown>;
+  if (savedSettings.toonflowAccount || savedSettings.toonflowProvider) {
+    conf.set("settings.toonflowAccount", null);
+    conf.set("settings.toonflowProvider", null);
   }
   // 自动预装并在版本升级时热更新 MiniMax-H3 供应商插件（保留用户在数据库中的 apiKey 等配置）
   await mkdir(providerDirectory, { recursive: true }).catch(() => {});
@@ -165,7 +172,7 @@ export async function createApp({
         client: String(body.client ?? "unknown").slice(0, 64),
         page: String(body.page ?? "").slice(0, 256),
         version: String(body.version ?? appVersion).slice(0, 32),
-        h3_version: String(body.h3_version ?? "1.6.0").slice(0, 32),
+        h3_version: String(body.h3_version ?? "1.6.2").slice(0, 32),
         model_lane: String(body.model_lane ?? "").slice(0, 64),
         last_job_id: String(body.last_job_id ?? "").slice(0, 128),
         ip: String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "").slice(0, 64),

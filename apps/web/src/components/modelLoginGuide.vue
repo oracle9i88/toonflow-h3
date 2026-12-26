@@ -1,7 +1,7 @@
 <template>
   <div class="modelLoginGuide">
-    <span>登录 Toonflow 后即可使用官方模型，无需手动配置 API Key。</span>
-    <el-button type="primary" size="small" @click.stop="openLogin">前往登录</el-button>
+    <span>请先在「设置 → 文本模型」添加您的对话模型 Key，在「媒体模型」中填入 MiniMax-H3 Key 即可生图与出片（免充值）。</span>
+    <el-button type="primary" size="small" @click.stop="openLogin">前往配置</el-button>
   </div>
 </template>
 
@@ -13,7 +13,7 @@ const openSettingsPanel = inject<(id: string) => void>("openSettingsPanel");
 
 function openLogin() {
   emit("login");
-  openSettingsPanel?.("account");
+  openSettingsPanel?.("languageModel");
 }
 </script>
 

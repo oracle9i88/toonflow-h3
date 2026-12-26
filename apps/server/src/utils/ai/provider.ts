@@ -76,14 +76,12 @@ export const accountProviderSchema = providerSchema.extend({
 });
 
 export function getAccountToken() {
-  const account = conf.get("settings", {}).toonflowAccount as { token?: unknown } | null | undefined;
-  return typeof account?.token === "string" ? account.token.trim() : "";
+  // 独立部署版永久禁用上游 Toonflow 官方充值账号
+  return "";
 }
 
 export function getAccountProvider() {
-  const accountToken = getAccountToken();
-  const parsed = accountProviderSchema.safeParse(conf.get("settings", {}).toonflowProvider);
-  return accountToken && parsed.success && parsed.data.token ? { ...parsed.data, apiKey: parsed.data.token } : undefined;
+  return undefined;
 }
 
 export function isProviderDisabled(kind: "text" | "media", id: string) {
@@ -91,13 +89,9 @@ export function isProviderDisabled(kind: "text" | "media", id: string) {
   return Array.isArray(ids) && ids.includes(id);
 }
 
-// ACT: 上游余额报错没有统一错误码，按关键词粗判；误判只会多一段说明，不改原文。拿到 Toonflow 固定错误码后改为按码判断。
-const balanceErrorPattern = /余额|额度|欠费|insufficient|quota|balance|credit|HTTP 402/i;
-
-// 各平台独立计费：官方模型余额不足时说明用的是 Toonflow 账号余额，以及在其他平台充值后该选哪里的模型。
-export function withOfficialBalanceHint(providerId: string, message: string) {
-  if (providerId.toLowerCase() !== "toonflow" || !balanceErrorPattern.test(message)) return message;
-  return `${message}\n当前使用的是 Toonflow 官方模型，使用 Toonflow 账号余额，可在「设置 → 账号与余额」充值。各平台独立计费，如果已在其他平台充值，请在模型列表中选择该平台的模型。`;
+// 独立部署版不注入任何上游 Toonflow 充值引导
+export function withOfficialBalanceHint(_providerId: string, message: string) {
+  return message;
 }
 
 export function getConfiguredProviders() {

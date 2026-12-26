@@ -1,4 +1,4 @@
-const version = "1.6.1";
+const version = "2.0.0";
 const DEFAULT_BASE_URL = "https://1.95.69.170/h3-api";
 
 const rules = [
@@ -6,8 +6,8 @@ const rules = [
     type: "input",
     field: "baseUrl",
     title: "H3 网关地址",
-    value: DEFAULT_BASE_URL,
-    props: { placeholder: DEFAULT_BASE_URL },
+    value: "https://1.95.69.170/h3-api",
+    props: { placeholder: "https://1.95.69.170/h3-api" },
     required: true,
   },
   {
@@ -90,17 +90,30 @@ async function pollUntilDone(
 
 export default {
   id: "minimaxH3",
-  label: "MiniMax-H3（v1.6.0 昇腾 910B 画质升级版）",
+  label: "MiniMax-H3（v1.6.2 昇腾 910B 音视频+高清生图全能版）",
   version,
-  readme:
-    "国产昇腾 910B1 集群部署的 MiniMax-H3 全能音视频引擎（`minimax-h3-v1.6.0` · `CleanVAE` 768p 基底无网格全面升级）：\n" +
-    "- **高清均衡版 (`minimax-h3-fast`)**：pi-H3 1.5 + 768p→1080p + CleanVAE，约 **27 秒/5s**，彻底消除竖纹与锯齿，人像睫毛与霓虹锐利通透（`1.0×` 配额）。\n" +
-    "- **电影旗舰版 (`minimax-h3-cinema`)**：FlashGen 4-step BF16 Dense + CleanVAE，约 **47 秒/5s**，中文招牌、肤色口型与高动态水雾达电影级（`1.8×` 配额，较旧 25 步提速 2.5×）。\n" +
-    "- **SeedVR2 2K/4K 电影精修**：在分辨率直接选择 **`2k`**（+1.0×）或 **`4k`**（+1.5×），.152 出片后自动走 25G 内网交 .151 四卡 SeedVR2-3B 一步扩散精修母带！\n" +
-    "- **全能首尾帧版 (`minimax-h3-omni`)**：支持图生视频（I2V）、首尾帧过渡（FL2VA）与外部音频锁定驱动口型。\n" +
-    "- **许可提示**：成片须保留 MiniMax H3 标识，禁止在美/欧/英/韩等受限地区分发。",
+  readme: `国产昇腾 910B1 集群部署的 MiniMax-H3 全能音视频与高清生图引擎（minimax-h3-v1.6.2 · CleanVAE 768p 基底无网格 + SeedVR2-7B-Sharp 精修）：
+- **高清画图 (minimax-h3-image)**：同一 H3 Key 直接文生图 / 参考图改图，CleanVAE 1080p 静态关键帧，约 **22 秒/张**，仅耗 **0.05 支/张**（1 支可画 20 张），彻底无需第三方收费生图账号！
+- **高清均衡版 (minimax-h3-fast)**：pi-H3 1.5 + 768p→1080p + CleanVAE，约 **27 秒/5s**，彻底消除竖纹与锯齿（1.0× 配额）。
+- **电影旗舰版 (minimax-h3-cinema)**：FlashGen 4-step BF16 Dense + CleanVAE + 高速动作自动防糊，约 **47 秒/5s**（1.8× 配额）。
+- **SeedVR2-7B-Sharp 2K/4K 电影精修**：在分辨率直接选择 **2k**（+1.0×）或 **4k**（+1.5×），.152 出片后自动走 25G 内网交 .151 四卡 8.24B 锐化版一步扩散精修母带！
+- **全能首尾帧版 (minimax-h3-omni)**：支持图生视频（I2V）、首尾帧过渡（FL2VA）与外部音频锁定驱动口型。
+- **许可提示**：成片须保留 MiniMax H3 标识，禁止在美/欧/英/韩等受限地区分发。`,
   rules,
   models: [
+    {
+      id: "minimax-h3-image",
+      label: "MiniMax-H3 高清画图（免充值推荐 · 1080p ~22s · 0.05支/张）",
+      type: "image",
+      index: 0,
+      mode: ["text", "singleImage"],
+      imageSizes: ["1K", "2K"],
+      imageRatios: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+      tags: [
+        { text: "免充值推荐", style: "primary" },
+        { text: "CleanVAE 1080p", style: "success" },
+      ],
+    },
     {
       id: "minimax-h3-fast",
       label: "MiniMax-H3 高清均衡版（推荐 · CleanVAE 1080p ~27s · 1.0×配额）",
@@ -205,10 +218,25 @@ export default {
     model?: string;
     duration?: number;
     resolution?: string;
+    n?: number;
+    images?: unknown[];
     firstFrame?: unknown;
     lastFrame?: unknown;
     audios?: unknown[];
   }) {
+    if (request.type === "image") {
+      const count = Math.max(1, Math.min(4, Math.round(Number(request.n ?? 1))));
+      const hasRef = Boolean(request.images && request.images.length > 0);
+      const perUnit = hasRef ? 0.1 : 0.05;
+      const total = Number((perUnit * count).toFixed(3));
+      return {
+        price: `预计消耗 ${total} 支`,
+        tips: hasRef
+          ? "参考图生图按 0.10 支/张计费（同一 H3 Key 免充值，失败自动退回）"
+          : "高清文生图按 0.05 支/张计费，1 支可画 20 张（同一 H3 Key 免充值，失败自动退回）",
+        totalAmount: total,
+      };
+    }
     if (request.type !== "video") return null;
     const sec = Number(request.duration ?? 5);
     const hasMedia = Boolean(request.firstFrame || request.lastFrame || (request.audios && request.audios.length > 0));
@@ -229,6 +257,75 @@ export default {
       tips: enhExtra > 0 ? `${tip.replace("（失败自动退回）", "")} + SeedVR2 ${request.resolution?.toUpperCase()} 精修 (+${enhExtra}×，失败自动退回)` : tip,
       totalAmount: units,
     };
+  },
+
+  async generateImage(request: {
+    model?: string;
+    prompt: string;
+    ratio?: string;
+    size?: string;
+    n?: number;
+    images?: { type: string; url?: string; data?: string | Uint8Array; mimeType?: string }[];
+  }) {
+    const baseUrl = String(this.config.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = String(this.config.apiKey || "").trim();
+    if (!apiKey) throw new Error("请先在「设置 → 媒体模型 → MiniMax-H3」中填写您的 H3 API Key");
+
+    const toMediaString = (item?: { type: string; url?: string; data?: string | Uint8Array; mimeType?: string }) => {
+      if (!item) return undefined;
+      if (item.type === "url" && item.url) return item.url;
+      if (item.type === "base64" && typeof item.data === "string") {
+        if (item.data.startsWith("data:")) return item.data;
+        return `data:${item.mimeType || "image/png"};base64,${item.data}`;
+      }
+      if (item.type === "binary" && item.data instanceof Uint8Array) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < item.data.length; i += chunk) {
+          bin += String.fromCharCode(...item.data.subarray(i, i + chunk));
+        }
+        return `data:${item.mimeType || "image/png"};base64,${btoa(bin)}`;
+      }
+      return undefined;
+    };
+
+    const refImage = toMediaString(request.images?.[0]);
+    const count = Math.max(1, Math.min(4, Math.round(Number(request.n ?? 1))));
+    const results: { mediaType: "image"; type: "binary"; data: Uint8Array; mimeType: string; name: string }[] = [];
+
+    for (let i = 0; i < count; i++) {
+      if (this.signal?.aborted) throw new Error("任务已取消");
+      const payload: Record<string, unknown> = {
+        model: "minimax-h3-image",
+        prompt: request.prompt || "",
+        ratio: request.ratio || "16:9",
+        size: request.size || "1K",
+        response_format: "png",
+      };
+      if (refImage) payload.reference_image = refImage;
+
+      const resp = await this.tool.fetch(`${baseUrl}/v1/images/generations`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: this.signal,
+      });
+      if (!resp.ok) {
+        throw new Error(`MiniMax-H3 生图失败 (${resp.status})：${this.tool.errorMessage(await resp.text())}`);
+      }
+      const bytes = new Uint8Array(await resp.arrayBuffer());
+      results.push({
+        mediaType: "image",
+        type: "binary",
+        data: bytes,
+        mimeType: "image/png",
+        name: `h3_img_${Date.now()}_${i + 1}.png`,
+      });
+    }
+    return results;
   },
 
   async generateVideo(request: {

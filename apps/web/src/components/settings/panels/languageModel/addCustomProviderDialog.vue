@@ -11,7 +11,7 @@
     :closeOnPressEscape="!saving && !builtinSaving"
     :showClose="!saving && !builtinSaving"
     @closed="resetForm">
-    <el-alert v-if="!provider" class="thirdPartyNotice" title="各平台独立计费：添加后使用该平台的 API Key，在该平台充值的余额用于该平台的模型；Toonflow 官方模型使用 Toonflow 账号余额。" type="info" :closable="false" showIcon />
+    <el-alert v-if="!provider" class="thirdPartyNotice" title="各平台独立计费：填写您的专属 API 地址与 API Key 即可使用，全程无需平台充值。" type="info" :closable="false" showIcon />
     <el-tabs v-if="!provider" v-model="addMode" class="providerTabs">
       <el-tab-pane label="内置供应商" name="builtin" :disabled="busy" />
       <el-tab-pane label="自定义供应商" name="custom" :disabled="busy" />

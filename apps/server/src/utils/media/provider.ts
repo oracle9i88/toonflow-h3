@@ -509,7 +509,7 @@ export async function listMediaProviders() {
   const path = await directory();
   if (!path) return [];
   const files = await readdir(path, { withFileTypes: true });
-  return Promise.all(files.filter(file => file.isFile() && mediaProviderFileSchema.safeParse(file.name).success)
+  return Promise.all(files.filter(file => file.isFile() && file.name.toLowerCase() !== "toonflow.ts" && mediaProviderFileSchema.safeParse(file.name).success)
     .sort((left, right) => left.name.localeCompare(right.name)).map(async file => {
       let current = { fileName: file.name, id: file.name.slice(0, -3), source: "", revision: "" };
       try {
@@ -562,32 +562,8 @@ export function parseAccountProviderSources(sources: ProviderSources) {
   return { language: checked.data, mediaSource, mediaModels: media.models, mediaToken };
 }
 
-export async function installAccountProvider(sources: ProviderSources, token: string, signal?: AbortSignal) {
-  function requireAccount() {
-    signal?.throwIfAborted();
-    if (!token.trim() || getAccountToken() !== token.trim()) invalid("账号已变更，请重新登录后刷新", 401);
-  }
-  requireAccount();
-  const customProviders = conf.get("settings", {}).customProviders;
-  if (Array.isArray(customProviders) && customProviders.some(provider => typeof provider?.id === "string" && provider.id.toLowerCase() === "toonflow")) {
-    invalid("已有自定义文本供应商使用 toonflow ID，请先修改该 ID", 409);
-  }
-  const { language, mediaSource } = parseAccountProviderSources(sources);
-  const folder = (await directory(true))!;
-  const fileName = "toonflow.ts";
-  const path = join(folder, fileName);
-  const release = lockWorkspaceFiles([path]);
-  try {
-    const current = await readProvider(folder, fileName).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return undefined;
-      throw error;
-    });
-    if (current && !current.source.startsWith(accountSourcePrefix)) invalid("已存在同名自定义供应商，请先处理文件冲突", 409);
-    requireAccount();
-    // ACT: 最多 2 MB；同步原子替换使账号校验与提交之间不插入其他设置写入。
-    writeAtomicSync(path, accountSourcePrefix + mediaSource, { exclusive: !current });
-    return { provider: language };
-  } finally { release(); }
+export async function installAccountProvider(_sources: ProviderSources, _token: string, _signal?: AbortSignal): Promise<{ provider: z.infer<typeof accountProviderSchema> }> {
+  invalid("当前独立部署版已禁用 Toonflow 官方充值账号，请直接使用内置 MiniMax-H3 或自配供应商", 403);
 }
 
 export async function saveMediaProvider(fileName: string, content: string | z.infer<typeof mediaModelsSchema>, revision: string, expectedApiKey?: string, allowTerminal = false) {
